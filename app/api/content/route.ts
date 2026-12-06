@@ -68,6 +68,15 @@ const DEV_MOCK = {
       youtube: "https://youtube.com/c/ICBWayland",
     },
     donateUrl: "https://www.paypal.com/donate?hosted_button_id=Z25J5QYZZSYSE",
+    fundraiser: {
+      visible: true, title: "Annual Fundraising Banquet", date: "2027-04-03", time: "6:00\u20139:00 PM",
+      location: "", speaker: "Imam Suhaib Webb", speakerUrl: "", topic: "",
+      tickets: [
+        { name: "Adult ticket", note: "", price: "100", earlyPrice: "75", regularFrom: "2027-03-15" },
+        { name: "Children\u2019s program with babysitting", note: "Ages 5 to 12", price: "20", earlyPrice: "", regularFrom: "" },
+      ],
+      email: "fundraiser@icbwayland.org", paypalItemId: "7BUQNRRV9VYFG",
+    },
     siteUpdated: "2026-08-26",
   },
 };

@@ -4,6 +4,7 @@ import {
   Prayers, Event, Khateeb, Ramadan, SchoolDate,
   BLANK_EVENT, BLANK_KHATEEB, BLANK_RAMADAN, BLANK_SCHOOL_DATE,
   Membership, BoardMember, Committee, Management,
+  Fundraiser, FundraiserTicket, BLANK_FUNDRAISER, BLANK_TICKET,
   BLANK_BOARD_MEMBER, BLANK_COMMITTEE, BLANK_MANAGEMENT,
   Icon, Section, Grid, Field, Divider, FlyerField, SchoolDateList,
   PeopleList, CommitteeList, PortalShell, PortalLoading,
@@ -91,6 +92,34 @@ export default function MainPortal() {
     setContent(c => c ? { ...c, khateebs: (c.khateebs ?? []).filter((_, idx) => idx !== i) } : c);
   }
 
+  // --- Fundraiser ------------------------------------------------------------
+  function setFundraiserField<K extends keyof Fundraiser>(key: K, value: Fundraiser[K]) {
+    setContent(c => c ? { ...c, fundraiser: { ...BLANK_FUNDRAISER, ...c.fundraiser, [key]: value } } : c);
+  }
+  function updateTicket(i: number, field: keyof FundraiserTicket, value: string) {
+    setContent(c => {
+      if (!c) return c;
+      const fundraiser = { ...BLANK_FUNDRAISER, ...c.fundraiser };
+      const tickets = [...fundraiser.tickets];
+      tickets[i] = { ...BLANK_TICKET, ...tickets[i], [field]: value };
+      return { ...c, fundraiser: { ...fundraiser, tickets } };
+    });
+  }
+  function addTicket() {
+    setContent(c => {
+      if (!c) return c;
+      const fundraiser = { ...BLANK_FUNDRAISER, ...c.fundraiser };
+      return { ...c, fundraiser: { ...fundraiser, tickets: [...fundraiser.tickets, { ...BLANK_TICKET }] } };
+    });
+  }
+  function removeTicket(i: number) {
+    setContent(c => {
+      if (!c) return c;
+      const fundraiser = { ...BLANK_FUNDRAISER, ...c.fundraiser };
+      return { ...c, fundraiser: { ...fundraiser, tickets: fundraiser.tickets.filter((_, idx) => idx !== i) } };
+    });
+  }
+
   // --- Ramadan --------------------------------------------------------------
   function setRamadanField<K extends keyof Ramadan>(key: K, value: Ramadan[K]) {
     setContent(c => c ? { ...c, ramadan: { ...BLANK_RAMADAN, ...c.ramadan, [key]: value } } : c);
@@ -169,6 +198,7 @@ export default function MainPortal() {
         { label: "Donate Link",      href: "#donate",       icon: Icon.heart },
         { label: "Ramadan Page",     href: "#ramadan",      icon: Icon.calendar },
         { label: "Iftar Sponsorship", href: "#iftar",       icon: Icon.moon },
+        { label: "Fundraiser",       href: "#fundraiser",   icon: Icon.ticket },
         { label: "Scholarship",      href: "#scholarship",  icon: Icon.book },
         { label: "Membership Fees",  href: "#membership",   icon: Icon.users },
         { label: "Board & Committees", href: "#management", icon: Icon.users },
@@ -587,6 +617,138 @@ export default function MainPortal() {
             Turn this off when sponsorship closes. The card and the quick link disappear, and the
             page stays at its address but says sponsorship is not open right now.
           </p>
+        </Section>
+
+        {/* Fundraiser */}
+        <Section id="fundraiser" title="Fundraiser" icon={Icon.ticket}
+          subtitle="The Fundraiser page, its tab in the top menu, and its banner on the Support Us page.">
+          {(() => {
+            const fr = { ...BLANK_FUNDRAISER, ...content.fundraiser };
+            const removeButton = (i: number) => (
+              <button
+                onClick={() => removeTicket(i)}
+                title="Remove ticket"
+                style={{
+                  background: "transparent", border: "none",
+                  color: "var(--gray-300)", cursor: "pointer",
+                  padding: ".55rem .2rem", lineHeight: 0, transition: "color .15s",
+                }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "var(--red)"; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "var(--gray-300)"; }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            );
+            return (
+              <>
+                <label className="toggle-wrap" style={{ display: "inline-flex" }}>
+                  <span className="toggle">
+                    <input type="checkbox" checked={fr.visible}
+                      onChange={e => setFundraiserField("visible", e.target.checked)} />
+                    <span className="toggle-track" />
+                  </span>
+                  <span style={{ fontSize: ".88rem", fontWeight: 600, color: "var(--gray-700)", textTransform: "none", letterSpacing: 0 }}>
+                    {fr.visible ? "The fundraiser is showing" : "The fundraiser is hidden"}
+                  </span>
+                </label>
+                <p style={{ fontSize: ".8rem", color: "var(--gray-500)", marginTop: ".5rem", marginBottom: "1.25rem" }}>
+                  Turn this off after the event. The menu tab and the banner disappear, and the page stays
+                  at its address but says no fundraising event is scheduled. The banner also hides itself
+                  the day after the event date.
+                </p>
+
+                <Grid cols={2}>
+                  <Field label="Event Name">
+                    <input type="text" value={fr.title} onChange={e => setFundraiserField("title", e.target.value)}
+                      placeholder="Annual Fundraising Banquet" />
+                  </Field>
+                  <Field label="Date">
+                    <input type="date" value={fr.date} onChange={e => setFundraiserField("date", e.target.value)} />
+                  </Field>
+                  <Field label="Time">
+                    <input type="text" value={fr.time} onChange={e => setFundraiserField("time", e.target.value)}
+                      placeholder="6:00–9:00 PM" />
+                  </Field>
+                  <Field label="Location (optional)">
+                    <input type="text" value={fr.location} onChange={e => setFundraiserField("location", e.target.value)}
+                      placeholder="Leave blank to leave it off the page" />
+                  </Field>
+                  <Field label="Keynote Speaker">
+                    <input type="text" value={fr.speaker} onChange={e => setFundraiserField("speaker", e.target.value)}
+                      placeholder="Leave blank to hide the keynote" />
+                  </Field>
+                  <Field label="Speaker Link (optional)">
+                    <input type="text" value={fr.speakerUrl} onChange={e => setFundraiserField("speakerUrl", e.target.value)}
+                      placeholder="https://…" />
+                  </Field>
+                </Grid>
+                <Field label="Topic (optional)" style={{ marginTop: ".85rem" }}>
+                  <input type="text" value={fr.topic} onChange={e => setFundraiserField("topic", e.target.value)}
+                    placeholder="Leave blank to show “Topic to be announced”" />
+                </Field>
+
+                <Divider label="Ticket prices" />
+                <p style={{ fontSize: ".8rem", color: "var(--gray-500)", marginBottom: ".85rem" }}>
+                  With an early bird price and a date, the page shows the early price until that date and the
+                  regular price from then on, by itself. These are the prices people read. What they pay is set
+                  in PayPal, so change it there too (the IT manager can).
+                </p>
+                {fr.tickets.map((t, i) => (
+                  <div key={i} style={{
+                    background: "var(--white)", border: "1px solid var(--gray-200)",
+                    borderRadius: "10px", padding: "1rem 1.25rem", marginBottom: ".75rem",
+                  }}>
+                    <div style={{ display: "flex", gap: "1rem", alignItems: "flex-end" }}>
+                      <Field label="Ticket" style={{ flex: 1 }}>
+                        <input type="text" value={t.name} onChange={e => updateTicket(i, "name", e.target.value)}
+                          placeholder="Adult ticket" />
+                      </Field>
+                      <Field label="Note (optional)" style={{ flex: 1 }}>
+                        <input type="text" value={t.note} onChange={e => updateTicket(i, "note", e.target.value)}
+                          placeholder="Ages 5 to 12" />
+                      </Field>
+                      {removeButton(i)}
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.2fr", gap: "1rem", marginTop: ".75rem" }}>
+                      <Field label="Price ($)">
+                        <input type="text" value={t.price} onChange={e => updateTicket(i, "price", e.target.value)}
+                          placeholder="100" />
+                      </Field>
+                      <Field label="Early Bird Price ($)">
+                        <input type="text" value={t.earlyPrice} onChange={e => updateTicket(i, "earlyPrice", e.target.value)}
+                          placeholder="Optional" />
+                      </Field>
+                      <Field label="Regular Price Starts">
+                        <input type="date" value={t.regularFrom} onChange={e => updateTicket(i, "regularFrom", e.target.value)} />
+                      </Field>
+                    </div>
+                  </div>
+                ))}
+                <button onClick={addTicket} className="btn btn-ghost" style={{ width: "100%", gap: ".4rem", marginTop: ".25rem" }}>
+                  {Icon.plus} Add Ticket
+                </button>
+
+                <Divider label="Contact and PayPal" />
+                <Grid cols={2}>
+                  <Field label="Contact Email">
+                    <input type="text" value={fr.email} onChange={e => setFundraiserField("email", e.target.value)}
+                      placeholder="fundraiser@icbwayland.org" />
+                  </Field>
+                  <Field label="PayPal Item ID">
+                    <input type="text" value={fr.paypalItemId} onChange={e => setFundraiserField("paypalItemId", e.target.value)}
+                      placeholder="7BUQNRRV9VYFG" />
+                  </Field>
+                </Grid>
+                <p style={{ fontSize: ".8rem", color: "var(--gray-500)", marginTop: ".5rem" }}>
+                  The item ID is in the PayPal code the IT manager sends, after <code>data-id=</code> on the
+                  &ldquo;Add to Cart&rdquo; part. It is not a password. Only change it if the ticket item is
+                  recreated in PayPal; a wrong ID makes the page say the ticket form did not load.
+                </p>
+              </>
+            );
+          })()}
         </Section>
 
         {/* Scholarship */}
